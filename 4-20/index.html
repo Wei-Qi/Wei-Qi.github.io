@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epoch 27 生成结果对比</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #2563eb;
+    --accent-fg: #ffffff;
+    --hover: #f9fafb;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --radius: 8px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1115;
+    --panel: #161a22;
+    --fg: #e6e8ec;
+    --muted: #9aa3b2;
+    --border: #252a34;
+    --accent: #60a5fa;
+    --accent-fg: #0f1115;
+    --hover: #1c2130;
+    --shadow: 0 1px 3px rgba(0,0,0,.4), 0 1px 2px rgba(0,0,0,.3);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Password lock ===== */
+  .lock {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg);
+  }
+  .lock-card {
+    background: var(--panel);
+    padding: 32px 28px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: min(360px, 90vw);
+    border: 1px solid var(--border);
+  }
+  .lock-card h2 { margin: 0 0 6px; font-size: 20px; }
+  .lock-card p.hint { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+  .lock-card input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .lock-card input:focus { border-color: var(--accent); }
+  .lock-card button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    font-size: 15px;
+    border: none;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-fg);
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .lock-card button:hover { filter: brightness(1.08); }
+  .lock-err { color: #dc2626; font-size: 13px; margin-top: 10px; min-height: 18px; }
+
+  /* ===== Header ===== */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    box-shadow: var(--shadow);
+  }
+  header h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
+  .meta { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .controls input[type="search"] {
+    flex: 1; min-width: 220px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 14px;
+    outline: none;
+  }
+  .controls input[type="search"]:focus { border-color: var(--accent); }
+  .controls button {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .controls button:hover { background: var(--hover); border-color: var(--accent); }
+  .controls .count { color: var(--muted); font-size: 13px; margin-left: auto; }
+
+  /* ===== View tabs ===== */
+  .views {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-top: 12px;
+  }
+  .view-btn {
+    padding: 6px 14px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .view-btn:hover { border-color: var(--accent); }
+  .view-btn.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+  .view-desc {
+    width: 100%;
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* ===== Table ===== */
+  .table-wrap { padding: 16px 24px 48px; overflow-x: auto; }
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    background: var(--panel);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 10px;
+    vertical-align: top;
+    text-align: left;
+  }
+  tr:last-child td { border-bottom: none; }
+  thead th {
+    background: var(--panel);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    border-bottom: 1px solid var(--border);
+  }
+  td.idx {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--muted);
+    width: 48px;
+    text-align: center;
+  }
+  td.prompt {
+    width: 260px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  video, img.media {
+    width: 320px;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    background: #000;
+    cursor: zoom-in;
+  }
+  img.media { background: var(--panel); }
+  tr[data-view="sbs"] video { width: 480px; }
+  tbody tr:hover { background: var(--hover); }
+  tbody tr.hidden { display: none; }
+  .na {
+    width: 320px;
+    height: 180px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 12px;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+  }
+
+  /* ===== Lightbox ===== */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,.85);
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox > *:not(.close) {
+    max-width: 95vw; max-height: 92vh;
+    width: auto; height: auto;
+    border-radius: 6px;
+    cursor: default;
+  }
+  .lightbox .close {
+    position: absolute; top: 16px; right: 20px;
+    color: #fff; font-size: 28px; cursor: pointer;
+    background: none; border: none; line-height: 1;
+  }
+
+  @media (max-width: 720px) {
+    header { padding: 12px 16px; }
+    .table-wrap { padding: 12px; }
+    video, img.media { width: 240px; }
+    tr[data-view="sbs"] video { width: 320px; }
+    td.prompt { width: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Password lock -->
+<div id="lock" class="lock">
+  <form id="lock-form" class="lock-card" autocomplete="off">
+    <h2>需要密码访问</h2>
+    <p class="hint">请输入访问密码以查看内容</p>
+    <input type="password" id="pwd" inputmode="numeric" autofocus>
+    <button type="submit">进入</button>
+    <div id="lock-err" class="lock-err"></div>
+  </form>
+</div>
+
+<!-- Main app (hidden until unlocked) -->
+<div id="app" hidden>
+  <header>
+    <h1>Epoch 27 生成结果对比</h1>
+    <div class="meta">共 <span id="total">30</span> 个 case · Student / Teacher 4DGS 多模态渲染对比</div>
+    <div class="controls">
+      <input type="search" id="filter" placeholder="搜索 prompt 关键词…">
+      <button id="play-all" type="button">全部播放</button>
+      <button id="pause-all" type="button">全部暂停</button>
+      <button id="theme-toggle" type="button">切换主题</button>
+      <button id="lock-btn" type="button">锁定</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="views" id="views">
+      <button class="view-btn active" data-view="rgb">RGB</button>
+      <button class="view-btn" data-view="depth">Depth</button>
+      <button class="view-btn" data-view="normal_gs">Normal (GS)</button>
+      <button class="view-btn" data-view="normal_surf">Normal (Surf)</button>
+      <button class="view-btn" data-view="sbs">Side-by-side</button>
+      <button class="view-btn" data-view="cov">cov_t 分布</button>
+      <p class="view-desc" id="view-desc"></p>
+    </div>
+  </header>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr id="head-row">
+          <th>#</th>
+          <th>Prompt</th>
+          <th id="col-a">原始生成</th>
+          <th id="col-b">Student 渲染</th>
+          <th id="col-c">Teacher 渲染</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox" role="dialog" aria-hidden="true">
+  <button class="close" id="lightbox-close" aria-label="关闭">×</button>
+</div>
+
+<script>
+  // ===== Password gate =====
+  const PASSWORD = "614";
+  const STORAGE_KEY = "epoch27_unlocked";
+  const lockEl = document.getElementById("lock");
+  const appEl = document.getElementById("app");
+  const pwdInput = document.getElementById("pwd");
+  const lockErr = document.getElementById("lock-err");
+
+  function unlock() {
+    lockEl.style.display = "none";
+    appEl.hidden = false;
+    sessionStorage.setItem(STORAGE_KEY, "1");
+    init();
+  }
+  function lock() {
+    sessionStorage.removeItem(STORAGE_KEY);
+    appEl.hidden = true;
+    lockEl.style.display = "flex";
+    pwdInput.value = "";
+    pwdInput.focus();
+  }
+  document.getElementById("lock-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (pwdInput.value === PASSWORD) {
+      lockErr.textContent = "";
+      unlock();
+    } else {
+      lockErr.textContent = "密码错误，请重试";
+      pwdInput.select();
+    }
+  });
+  if (sessionStorage.getItem(STORAGE_KEY) === "1") unlock();
+
+  // ===== Data — prompts ordered by case id 000..029 =====
+  const prompts = [
+    "A golden retriever running through a sunlit meadow, chasing a frisbee in slow motion.",
+    "A red sports car drifting around a sharp mountain curve, tires smoking on wet asphalt.",
+    "An astronaut floating in zero gravity inside a space station, reaching for a floating water droplet.",
+    "A hummingbird hovering in front of a blooming hibiscus flower, wings blurred with speed.",
+    "A surfer riding a massive turquoise wave at sunset, spray of water catching the golden light.",
+    "A cat leaping from one rooftop to another across a narrow alley in a Mediterranean village.",
+    "A ballet dancer performing a pirouette on a dimly lit stage, spotlight following her movement.",
+    "A pack of wolves running through deep snow in a pine forest under moonlight.",
+    "A steam locomotive thundering across a stone viaduct bridge with mountains in the background.",
+    "Fireworks exploding over a city skyline reflected in a calm river at night.",
+    "A cheetah sprinting across the African savanna, dust trailing behind its paws.",
+    "A school of colorful tropical fish swimming through a coral reef with sunbeams filtering through water.",
+    "An eagle soaring above snow-capped mountain peaks with clouds rolling below.",
+    "A group of penguins sliding on their bellies down an icy slope into the ocean.",
+    "A samurai drawing his katana in a bamboo forest, cherry blossom petals floating in the wind.",
+    "A tornado forming over flat farmland, dark clouds swirling above golden wheat fields. The camera slowly pulls back and rises in an aerial shot, revealing the vast scale of the storm.",
+    "A drone shot of a kayaker paddling through crystal-clear turquoise water in a narrow canyon. The camera glides forward following the kayaker from above.",
+    "A time-lapse of a rose blooming from bud to full flower against a black background. The camera slowly pushes in with a macro close-up, revealing intricate petal details.",
+    "Lightning striking a lone tree on a hilltop during a violent thunderstorm at night. The camera slowly pans from left to right, capturing the full horizon.",
+    "A robot walking through a neon-lit cyberpunk city street in the rain, reflections on wet ground. The camera tracks alongside the robot in a smooth steadicam follow shot.",
+    "A horse galloping along the beach at sunrise, waves crashing beside its hooves. The camera moves in a lateral tracking shot, keeping pace with the horse from the side.",
+    "Two swordfish leaping out of the ocean simultaneously, water droplets frozen in midair. The camera orbits around them in slow motion, freezing the moment from multiple angles.",
+    "A vintage biplane performing a barrel roll over green rolling hills with a rainbow in the sky. The camera follows from a chase plane perspective, banking with the aircraft.",
+    "A fox kit playing with autumn leaves in a sunlit forest clearing. The camera slowly pushes in from a low angle, getting closer to ground level.",
+    "A massive blue whale breaching the ocean surface, water cascading off its body. The camera captures the scene from an underwater upward angle, tilting up as the whale rises.",
+    "A martial artist performing a flying kick in a traditional wooden dojo. The camera orbits around the fighter in slow motion during the mid-air pose.",
+    "A flock of flamingos taking flight from a pink salt lake at dawn. The camera starts close and zooms out wide, revealing the enormous flock against the pink water.",
+    "Lava flowing from a volcanic crater into the ocean, creating huge clouds of steam. The camera swoops down in an aerial dive toward the lava-ocean meeting point.",
+    "A snowboarder launching off a cliff, performing a backflip with mountain panorama behind. The camera follows the rider from below, tracking upward through the jump.",
+    "A jellyfish pulsing through dark deep ocean water, bioluminescent glow illuminating the scene. The camera slowly ascends past the jellyfish, drifting upward through the dark water.",
+  ];
+
+  // ===== View definitions =====
+  // Each view returns three media cells (Generated column, Student, Teacher).
+  // All assets live under assets/<id>/ using short canonical names.
+  const VIEWS = {
+    rgb: {
+      desc: "三列：输入生成视频 · Student 4DGS RGB 渲染 · Teacher 4DGS RGB 渲染。",
+      headers: ["原始生成", "Student RGB", "Teacher RGB"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_rgb.mp4`),
+      c: id => video(`assets/${id}/teacher_rgb.mp4`),
+    },
+    depth: {
+      desc: "深度图视频，越亮代表越近。对比 Student 与 Teacher 的 4DGS 深度估计。",
+      headers: ["原始生成", "Student Depth", "Teacher Depth"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_depth.mp4`),
+      c: id => video(`assets/${id}/teacher_depth.mp4`),
+    },
+    normal_gs: {
+      desc: "高斯法线（从协方差解出的主轴方向），反映每个 Gaussian 的朝向。",
+      headers: ["原始生成", "Student Normal (GS)", "Teacher Normal (GS)"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_normal_gs.mp4`),
+      c: id => video(`assets/${id}/teacher_normal_gs.mp4`),
+    },
+    normal_surf: {
+      desc: "表面法线（从深度图求梯度得到），更接近几何表面方向。",
+      headers: ["原始生成", "Student Normal (Surf)", "Teacher Normal (Surf)"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_normal_surf.mp4`),
+      c: id => video(`assets/${id}/teacher_normal_surf.mp4`),
+    },
+    sbs: {
+      desc: "拼接视频：左侧为输入生成，右侧为对应分支的 4DGS RGB 渲染。",
+      headers: ["原始生成", "Student Side-by-side", "Teacher Side-by-side"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_sbs.mp4`),
+      c: id => video(`assets/${id}/teacher_sbs.mp4`),
+    },
+    cov: {
+      desc: "时间协方差 cov_t 分布（静态图）。反映每个高斯沿时间轴的尺度。",
+      headers: ["—", "Student cov_t", "Teacher cov_t"],
+      a: () => `<div class="na">（不适用）</div>`,
+      b: id => image(`assets/${id}/student_cov.png`, `student cov_t ${id}`),
+      c: id => image(`assets/${id}/teacher_cov.png`, `teacher cov_t ${id}`),
+    },
+  };
+
+  function video(src) {
+    return `<video src="${src}" controls muted preload="none" playsinline></video>`;
+  }
+  function image(src, alt) {
+    return `<img class="media" src="${src}" loading="lazy" alt="${alt}">`;
+  }
+
+  // ===== Rendering =====
+  let currentView = "rgb";
+
+  function renderHead() {
+    const v = VIEWS[currentView];
+    document.getElementById("col-a").textContent = v.headers[0];
+    document.getElementById("col-b").textContent = v.headers[1];
+    document.getElementById("col-c").textContent = v.headers[2];
+    document.getElementById("view-desc").textContent = v.desc;
+  }
+
+  function renderRows() {
+    const v = VIEWS[currentView];
+    const tbody = document.getElementById("rows");
+    tbody.innerHTML = prompts.map((p, i) => {
+      const id = String(i).padStart(3, "0");
+      const promptAttr = p.toLowerCase().replace(/"/g, "&quot;");
+      return `<tr data-idx="${i}" data-view="${currentView}" data-prompt="${promptAttr}">
+        <td class="idx">${id}</td>
+        <td class="prompt">${escapeHtml(p)}</td>
+        <td>${v.a(id)}</td>
+        <td>${v.b(id)}</td>
+        <td>${v.c(id)}</td>
+      </tr>`;
+    }).join("");
+    observeRows();
+    applyFilter();
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  let io = null;
+  function observeRows() {
+    if (io) io.disconnect();
+    io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.querySelectorAll("video").forEach(v => {
+          if (v.preload !== "metadata") v.preload = "metadata";
+        });
+        io.unobserve(e.target);
+      }
+    }, { rootMargin: "200px" });
+    document.querySelectorAll("tbody tr").forEach(tr => io.observe(tr));
+  }
+
+  function applyFilter() {
+    const q = (document.getElementById("filter").value || "").trim().toLowerCase();
+    document.querySelectorAll("tbody tr").forEach(tr => {
+      const match = !q || tr.dataset.prompt.includes(q);
+      tr.classList.toggle("hidden", !match);
+    });
+    updateCount();
+  }
+
+  function updateCount() {
+    const total = prompts.length;
+    const visible = document.querySelectorAll("tbody tr:not(.hidden)").length;
+    const el = document.getElementById("count");
+    if (el) el.textContent = visible === total ? `${total} 项` : `${visible} / ${total} 项`;
+  }
+
+  function init() {
+    if (appEl.dataset.inited === "1") return;
+    appEl.dataset.inited = "1";
+
+    renderHead();
+    renderRows();
+
+    document.getElementById("views").addEventListener("click", (e) => {
+      const btn = e.target.closest(".view-btn");
+      if (!btn) return;
+      const v = btn.dataset.view;
+      if (!v || v === currentView) return;
+      currentView = v;
+      document.querySelectorAll(".view-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === v);
+      });
+      renderHead();
+      renderRows();
+    });
+
+    document.getElementById("filter").addEventListener("input", applyFilter);
+
+    document.getElementById("play-all").addEventListener("click", () => {
+      document.querySelectorAll("tbody tr:not(.hidden) video").forEach(v => {
+        v.play().catch(() => {});
+      });
+    });
+    document.getElementById("pause-all").addEventListener("click", () => {
+      document.querySelectorAll("tbody tr video").forEach(v => v.pause());
+    });
+
+    const themeBtn = document.getElementById("theme-toggle");
+    const saved = localStorage.getItem("epoch27_theme");
+    if (saved) document.documentElement.dataset.theme = saved;
+    themeBtn.addEventListener("click", () => {
+      const cur = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = cur;
+      localStorage.setItem("epoch27_theme", cur);
+    });
+
+    document.getElementById("lock-btn").addEventListener("click", lock);
+
+    const lb = document.getElementById("lightbox");
+    const lbClose = document.getElementById("lightbox-close");
+    function closeLb() {
+      lb.classList.remove("show");
+      lb.setAttribute("aria-hidden", "true");
+      lb.querySelectorAll("video, img").forEach(n => n.remove());
+    }
+    document.querySelector(".table-wrap").addEventListener("click", (e) => {
+      const t = e.target;
+      if (t.tagName !== "VIDEO" && t.tagName !== "IMG") return;
+      e.preventDefault();
+      closeLb();
+      let node;
+      if (t.tagName === "VIDEO") {
+        node = document.createElement("video");
+        node.src = t.src; node.controls = true; node.autoplay = true; node.playsInline = true;
+      } else {
+        node = document.createElement("img");
+        node.src = t.src;
+      }
+      lb.insertBefore(node, lbClose);
+      lb.classList.add("show");
+      lb.setAttribute("aria-hidden", "false");
+    });
+    lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
+    lbClose.addEventListener("click", closeLb);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lb.classList.contains("show")) closeLb();
+    });
+  }
+</script>
+</body>
+</html>

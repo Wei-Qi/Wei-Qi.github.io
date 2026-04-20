@@ -1,0 +1,9 @@
+# Only ship the flattened viewer assets to GitHub.
+# The original per-case folders (contain 5GB+ of raw PNG frames) and
+# training logs are kept locally but not committed.
+
+# Long-named source folders: 000_<prompt_slug>/ ... 029_<prompt_slug>/
+[0-9][0-9][0-9]_*/
+
+# Shard logs
+shard_*.log
