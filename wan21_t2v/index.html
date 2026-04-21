@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAN 14B | Epoch 27</title>
+<style>
+  :root {
+    --bg: #f3efe6;
+    --bg-accent: #dbe7f5;
+    --panel: rgba(255, 255, 255, 0.9);
+    --panel-strong: #ffffff;
+    --fg: #172033;
+    --muted: #5a6478;
+    --border: rgba(23, 32, 51, 0.12);
+    --accent: #0f766e;
+    --accent-fg: #f7fffd;
+    --secondary: #17365d;
+    --hover: rgba(15, 118, 110, 0.06);
+    --shadow: 0 18px 60px rgba(23, 32, 51, 0.08);
+    --media-width: 300px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0d1320;
+    --bg-accent: #12263d;
+    --panel: rgba(18, 24, 38, 0.88);
+    --panel-strong: #131b2b;
+    --fg: #ecf3ff;
+    --muted: #9dafc9;
+    --border: rgba(236, 243, 255, 0.12);
+    --accent: #78e0d2;
+    --accent-fg: #072321;
+    --secondary: #a6c7ff;
+    --hover: rgba(120, 224, 210, 0.08);
+    --shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--fg);
+    background:
+      radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 34%),
+      radial-gradient(circle at top right, rgba(23, 54, 93, 0.16), transparent 30%),
+      linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 80%, var(--bg-accent)) 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+
+  .page {
+    width: min(1460px, calc(100vw - 28px));
+    margin: 24px auto 56px;
+  }
+
+  .hero {
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.12)),
+      var(--panel);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+  }
+
+  .hero-top {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15, 118, 110, 0.1);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 14px 0 10px;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.04;
+  }
+
+  .hero p {
+    margin: 0;
+    max-width: 920px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.56);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .surface {
+    margin-top: 18px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    backdrop-filter: blur(14px);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 18px 22px 16px;
+    background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .controls input[type="search"] {
+    flex: 1 1 360px;
+    min-width: 220px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.68);
+    color: var(--fg);
+    font-size: 14px;
+    outline: none;
+  }
+
+  [data-theme="dark"] .controls input[type="search"] {
+    background: rgba(6, 10, 18, 0.52);
+  }
+
+  .controls input[type="search"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+  }
+
+  button {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.62);
+    color: var(--fg);
+    cursor: pointer;
+    border-radius: 14px;
+    padding: 11px 14px;
+    font: inherit;
+    font-size: 13px;
+    transition: transform .14s ease, border-color .14s ease, background .14s ease;
+  }
+
+  [data-theme="dark"] button {
+    background: rgba(6, 10, 18, 0.48);
+  }
+
+  button:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent);
+    background: var(--hover);
+  }
+
+  .count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .view-btn {
+    border-radius: 999px;
+    padding: 8px 14px;
+  }
+
+  .view-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .view-desc {
+    width: 100%;
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .table-wrap {
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: color-mix(in srgb, var(--panel-strong) 88%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  th, td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    text-align: left;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: color-mix(in srgb, var(--panel-strong) 92%, transparent);
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  tbody tr:hover { background: var(--hover); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.hidden { display: none; }
+
+  .idx {
+    width: 70px;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prompt {
+    width: 360px;
+  }
+
+  .case-tag {
+    display: inline-flex;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(23, 54, 93, 0.08);
+    color: var(--secondary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .prompt-preview {
+    margin-top: 10px;
+    color: var(--fg);
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  details.prompt-box {
+    margin-top: 8px;
+  }
+
+  details.prompt-box summary {
+    color: var(--accent);
+    font-size: 12px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  details.prompt-box summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .prompt-full {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.72;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  video, img.media {
+    display: block;
+    width: var(--media-width);
+    max-width: 100%;
+    height: auto;
+    border-radius: 14px;
+    background: #02050a;
+    box-shadow: 0 16px 28px rgba(23, 32, 51, 0.14);
+    cursor: zoom-in;
+  }
+
+  img.media {
+    background: color-mix(in srgb, var(--panel-strong) 90%, transparent);
+  }
+
+  tr[data-view="sbs"] video {
+    width: 420px;
+  }
+
+  .na {
+    width: var(--media-width);
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.34);
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .foot {
+    padding: 0 24px 24px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 26px;
+    background: rgba(0, 0, 0, 0.88);
+  }
+
+  .lightbox.show { display: flex; }
+
+  .lightbox > *:not(.close) {
+    max-width: 95vw;
+    max-height: 92vh;
+    width: auto;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+  }
+
+  .close {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  @media (max-width: 900px) {
+    .page {
+      width: min(100vw - 18px, 100%);
+      margin: 12px auto 34px;
+    }
+
+    .hero,
+    .toolbar,
+    .table-wrap,
+    .foot {
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    .hero { padding-top: 20px; padding-bottom: 20px; }
+    .hero-top { flex-direction: column; }
+    .count { margin-left: 0; }
+    :root { --media-width: 240px; }
+    tr[data-view="sbs"] video { width: 320px; }
+    .prompt { width: 280px; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">GitHub Pages Ready</span>
+          <h1>WAN 14B<br>Epoch 27 Results Viewer</h1>
+          <p>已将原始结果目录重组为适合直接上传的静态页面结构。页面保留原始生成、Student 渲染、Teacher 渲染以及 cov_t 分布图，并移除逐帧 PNG 等冗余资源，方便单目录独立发布。</p>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <span class="chip">Run: generate_stitching_v18_dual_full_ft_v3_plus_supervised_pred_K_grad_pose_batch_14b</span>
+        <span class="chip">Epoch 27</span>
+        <span class="chip">30 cases</span>
+        <span class="chip">Self-contained assets</span>
+      </div>
+    </section>
+
+    <section class="surface">
+      <div class="toolbar">
+        <div class="controls">
+          <input type="search" id="filter" placeholder="搜索 prompt 关键词">
+          <button id="play-all" type="button">全部播放</button>
+          <button id="pause-all" type="button">全部暂停</button>
+          <button id="theme-toggle" type="button">切换主题</button>
+          <span class="count" id="count"></span>
+        </div>
+        <div class="views" id="views">
+          <button class="view-btn active" data-view="rgb" type="button">RGB</button>
+          <button class="view-btn" data-view="depth" type="button">Depth</button>
+          <button class="view-btn" data-view="normal_gs" type="button">Normal (GS)</button>
+          <button class="view-btn" data-view="normal_surf" type="button">Normal (Surf)</button>
+          <button class="view-btn" data-view="sbs" type="button">Side-by-side</button>
+          <button class="view-btn" data-view="cov" type="button">cov_t</button>
+          <p class="view-desc" id="view-desc"></p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Prompt</th>
+              <th id="col-a">原始生成</th>
+              <th id="col-b">Student</th>
+              <th id="col-c">Teacher</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div class="foot">
+        点击图片或视频可放大。当前目录已是独立站点结构，整体上传即可发布。
+      </div>
+    </section>
+  </div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-hidden="true">
+    <button id="lightbox-close" class="close" type="button" aria-label="close">x</button>
+  </div>
+
+<script>
+  const CASES = [
+  {
+    "id": "000",
+    "prompt": "A golden retriever running through a sunlit meadow, chasing a frisbee in slow motion."
+  },
+  {
+    "id": "001",
+    "prompt": "A red sports car drifting around a sharp mountain curve, tires smoking on wet asphalt."
+  },
+  {
+    "id": "002",
+    "prompt": "An astronaut floating in zero gravity inside a space station, reaching for a floating water droplet."
+  },
+  {
+    "id": "003",
+    "prompt": "A hummingbird hovering in front of a blooming hibiscus flower, wings blurred with speed."
+  },
+  {
+    "id": "004",
+    "prompt": "A surfer riding a massive turquoise wave at sunset, spray of water catching the golden light."
+  },
+  {
+    "id": "005",
+    "prompt": "A cat leaping from one rooftop to another across a narrow alley in a Mediterranean village."
+  },
+  {
+    "id": "006",
+    "prompt": "A ballet dancer performing a pirouette on a dimly lit stage, spotlight following her movement."
+  },
+  {
+    "id": "007",
+    "prompt": "A pack of wolves running through deep snow in a pine forest under moonlight."
+  },
+  {
+    "id": "008",
+    "prompt": "A steam locomotive thundering across a stone viaduct bridge with mountains in the background."
+  },
+  {
+    "id": "009",
+    "prompt": "Fireworks exploding over a city skyline reflected in a calm river at night."
+  },
+  {
+    "id": "010",
+    "prompt": "A cheetah sprinting across the African savanna, dust trailing behind its paws."
+  },
+  {
+    "id": "011",
+    "prompt": "A school of colorful tropical fish swimming through a coral reef with sunbeams filtering through water."
+  },
+  {
+    "id": "012",
+    "prompt": "An eagle soaring above snow-capped mountain peaks with clouds rolling below."
+  },
+  {
+    "id": "013",
+    "prompt": "A group of penguins sliding on their bellies down an icy slope into the ocean."
+  },
+  {
+    "id": "014",
+    "prompt": "A samurai drawing his katana in a bamboo forest, cherry blossom petals floating in the wind."
+  },
+  {
+    "id": "015",
+    "prompt": "A tornado forming over flat farmland, dark clouds swirling above golden wheat fields. The camera slowly pulls back and rises in an aerial shot, revealing the vast scale of the storm."
+  },
+  {
+    "id": "016",
+    "prompt": "A drone shot of a kayaker paddling through crystal-clear turquoise water in a narrow canyon. The camera glides forward following the kayaker from above."
+  },
+  {
+    "id": "017",
+    "prompt": "A time-lapse of a rose blooming from bud to full flower against a black background. The camera slowly pushes in with a macro close-up, revealing intricate petal details."
+  },
+  {
+    "id": "018",
+    "prompt": "Lightning striking a lone tree on a hilltop during a violent thunderstorm at night. The camera slowly pans from left to right, capturing the full horizon."
+  },
+  {
+    "id": "019",
+    "prompt": "A robot walking through a neon-lit cyberpunk city street in the rain, reflections on wet ground. The camera tracks alongside the robot in a smooth steadicam follow shot."
+  },
+  {
+    "id": "020",
+    "prompt": "A horse galloping along the beach at sunrise, waves crashing beside its hooves. The camera moves in a lateral tracking shot, keeping pace with the horse from the side."
+  },
+  {
+    "id": "021",
+    "prompt": "Two swordfish leaping out of the ocean simultaneously, water droplets frozen in midair. The camera orbits around them in slow motion, freezing the moment from multiple angles."
+  },
+  {
+    "id": "022",
+    "prompt": "A vintage biplane performing a barrel roll over green rolling hills with a rainbow in the sky. The camera follows from a chase plane perspective, banking with the aircraft."
+  },
+  {
+    "id": "023",
+    "prompt": "A fox kit playing with autumn leaves in a sunlit forest clearing. The camera slowly pushes in from a low angle, getting closer to ground level."
+  },
+  {
+    "id": "024",
+    "prompt": "A massive blue whale breaching the ocean surface, water cascading off its body. The camera captures the scene from an underwater upward angle, tilting up as the whale rises."
+  },
+  {
+    "id": "025",
+    "prompt": "A martial artist performing a flying kick in a traditional wooden dojo. The camera orbits around the fighter in slow motion during the mid-air pose."
+  },
+  {
+    "id": "026",
+    "prompt": "A flock of flamingos taking flight from a pink salt lake at dawn. The camera starts close and zooms out wide, revealing the enormous flock against the pink water."
+  },
+  {
+    "id": "027",
+    "prompt": "Lava flowing from a volcanic crater into the ocean, creating huge clouds of steam. The camera swoops down in an aerial dive toward the lava-ocean meeting point."
+  },
+  {
+    "id": "028",
+    "prompt": "A snowboarder launching off a cliff, performing a backflip with mountain panorama behind. The camera follows the rider from below, tracking upward through the jump."
+  },
+  {
+    "id": "029",
+    "prompt": "A jellyfish pulsing through dark deep ocean water, bioluminescent glow illuminating the scene. The camera slowly ascends past the jellyfish, drifting upward through the dark water."
+  }
+];
+
+  const VIEWS = {
+    rgb: {
+      desc: "三列分别为原始生成视频、Student RGB 渲染、Teacher RGB 渲染。",
+      headers: ["原始生成", "Student RGB", "Teacher RGB"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_rgb.mp4`),
+      c: id => video(`assets/${id}/teacher_rgb.mp4`)
+    },
+    depth: {
+      desc: "Depth 视图用于对比 Student 与 Teacher 的深度估计。",
+      headers: ["原始生成", "Student Depth", "Teacher Depth"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_depth.mp4`),
+      c: id => video(`assets/${id}/teacher_depth.mp4`)
+    },
+    normal_gs: {
+      desc: "高斯法线视图，反映 Gaussian 主轴方向。",
+      headers: ["原始生成", "Student Normal (GS)", "Teacher Normal (GS)"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_normal_gs.mp4`),
+      c: id => video(`assets/${id}/teacher_normal_gs.mp4`)
+    },
+    normal_surf: {
+      desc: "表面法线视图，更贴近几何表面方向。",
+      headers: ["原始生成", "Student Normal (Surf)", "Teacher Normal (Surf)"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_normal_surf.mp4`),
+      c: id => video(`assets/${id}/teacher_normal_surf.mp4`)
+    },
+    sbs: {
+      desc: "Side-by-side 视图展示原始生成与对应分支渲染的拼接视频。",
+      headers: ["原始生成", "Student Side-by-side", "Teacher Side-by-side"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_sbs.mp4`),
+      c: id => video(`assets/${id}/teacher_sbs.mp4`)
+    },
+    cov: {
+      desc: "cov_t 分布静态图，便于观察时间尺度分布。",
+      headers: ["-", "Student cov_t", "Teacher cov_t"],
+      a: () => `<div class="na">当前视图无原始生成列</div>`,
+      b: id => image(`assets/${id}/student_cov.png`, `student cov_t ${id}`),
+      c: id => image(`assets/${id}/teacher_cov.png`, `teacher cov_t ${id}`)
+    }
+  };
+
+  let currentView = "rgb";
+  let io = null;
+
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char]));
+  }
+
+  function truncate(text, maxLen) {
+    return text.length <= maxLen ? text : `${text.slice(0, maxLen).trim()}...`;
+  }
+
+  function video(src) {
+    return `<video src="${src}" controls muted preload="none" playsinline></video>`;
+  }
+
+  function image(src, alt) {
+    return `<img class="media" src="${src}" loading="lazy" alt="${alt}">`;
+  }
+
+  function promptMarkup(prompt) {
+    const safePrompt = escapeHtml(prompt);
+    if (prompt.length <= 180) {
+      return `<div class="prompt-preview">${safePrompt}</div>`;
+    }
+
+    return `
+      <div class="prompt-preview">${escapeHtml(truncate(prompt, 150))}</div>
+      <details class="prompt-box">
+        <summary>查看全文</summary>
+        <div class="prompt-full">${safePrompt}</div>
+      </details>
+    `;
+  }
+
+  function renderHead() {
+    const view = VIEWS[currentView];
+    document.getElementById("col-a").textContent = view.headers[0];
+    document.getElementById("col-b").textContent = view.headers[1];
+    document.getElementById("col-c").textContent = view.headers[2];
+    document.getElementById("view-desc").textContent = view.desc;
+  }
+
+  function renderRows() {
+    const view = VIEWS[currentView];
+    const tbody = document.getElementById("rows");
+    tbody.innerHTML = CASES.map(item => `
+      <tr data-view="${currentView}" data-prompt="${item.prompt.toLowerCase()}">
+        <td class="idx">${item.id}</td>
+        <td class="prompt">
+          <span class="case-tag">Case ${item.id}</span>
+          ${promptMarkup(item.prompt)}
+        </td>
+        <td>${view.a(item.id)}</td>
+        <td>${view.b(item.id)}</td>
+        <td>${view.c(item.id)}</td>
+      </tr>
+    `).join("");
+
+    observeRows();
+    applyFilter();
+  }
+
+  function observeRows() {
+    if (io) io.disconnect();
+    io = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.querySelectorAll("video").forEach(node => {
+          if (node.preload !== "metadata") node.preload = "metadata";
+        });
+        io.unobserve(entry.target);
+      }
+    }, { rootMargin: "220px" });
+
+    document.querySelectorAll("tbody tr").forEach(row => io.observe(row));
+  }
+
+  function updateCount() {
+    const total = CASES.length;
+    const visible = document.querySelectorAll("tbody tr:not(.hidden)").length;
+    document.getElementById("count").textContent = visible === total ? `${total} 项` : `${visible} / ${total} 项`;
+  }
+
+  function applyFilter() {
+    const query = (document.getElementById("filter").value || "").trim().toLowerCase();
+    document.querySelectorAll("tbody tr").forEach(row => {
+      row.classList.toggle("hidden", query && !row.dataset.prompt.includes(query));
+    });
+    updateCount();
+  }
+
+  function bindViewSwitch() {
+    document.getElementById("views").addEventListener("click", event => {
+      const button = event.target.closest(".view-btn");
+      if (!button) return;
+      const nextView = button.dataset.view;
+      if (!nextView || nextView === currentView) return;
+      currentView = nextView;
+      document.querySelectorAll(".view-btn").forEach(node => {
+        node.classList.toggle("active", node.dataset.view === nextView);
+      });
+      renderHead();
+      renderRows();
+    });
+  }
+
+  function bindControls() {
+    document.getElementById("filter").addEventListener("input", applyFilter);
+    document.getElementById("play-all").addEventListener("click", () => {
+      document.querySelectorAll("tbody tr:not(.hidden) video").forEach(node => {
+        node.play().catch(() => {});
+      });
+    });
+    document.getElementById("pause-all").addEventListener("click", () => {
+      document.querySelectorAll("tbody tr video").forEach(node => node.pause());
+    });
+  }
+
+  function bindTheme() {
+    const key = "wan_14b_epoch_27_theme";
+    const saved = localStorage.getItem(key);
+    if (saved) document.documentElement.dataset.theme = saved;
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(key, next);
+    });
+  }
+
+  function bindLightbox() {
+    const lightbox = document.getElementById("lightbox");
+    const closeButton = document.getElementById("lightbox-close");
+
+    function closeLightbox() {
+      lightbox.classList.remove("show");
+      lightbox.setAttribute("aria-hidden", "true");
+      lightbox.querySelectorAll("video, img").forEach(node => node.remove());
+    }
+
+    document.querySelector(".table-wrap").addEventListener("click", event => {
+      const target = event.target;
+      if (target.tagName !== "VIDEO" && target.tagName !== "IMG") return;
+      event.preventDefault();
+      closeLightbox();
+
+      let node;
+      if (target.tagName === "VIDEO") {
+        node = document.createElement("video");
+        node.src = target.currentSrc || target.src;
+        node.controls = true;
+        node.autoplay = true;
+        node.playsInline = true;
+      } else {
+        node = document.createElement("img");
+        node.src = target.currentSrc || target.src;
+      }
+
+      lightbox.insertBefore(node, closeButton);
+      lightbox.classList.add("show");
+      lightbox.setAttribute("aria-hidden", "false");
+    });
+
+    closeButton.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", event => {
+      if (event.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && lightbox.classList.contains("show")) closeLightbox();
+    });
+  }
+
+  renderHead();
+  renderRows();
+  bindViewSwitch();
+  bindControls();
+  bindTheme();
+  bindLightbox();
+</script>
+</body>
+</html>
