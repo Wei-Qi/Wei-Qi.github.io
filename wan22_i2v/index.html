@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAN 2.2 I2V A14B 480p · Epoch 27</title>
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --panel: #ffffff;
+    --panel-2: #f8fafc;
+    --fg: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #2563eb;
+    --accent-fg: #ffffff;
+    --hover: #f9fafb;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --radius: 12px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1220;
+    --panel: #111827;
+    --panel-2: #0f172a;
+    --fg: #e5e7eb;
+    --muted: #94a3b8;
+    --border: #1f2937;
+    --accent: #60a5fa;
+    --accent-fg: #0b1220;
+    --hover: #172033;
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 28%),
+      radial-gradient(circle at top right, rgba(14, 165, 233, 0.08), transparent 24%),
+      var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--panel) 88%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .header-inner {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 18px 24px 16px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  .meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .controls,
+  .views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .controls { margin-top: 14px; }
+  .views { margin-top: 12px; }
+
+  .controls input[type="search"] {
+    flex: 1;
+    min-width: 260px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel-2);
+    color: var(--fg);
+    font-size: 14px;
+    outline: none;
+  }
+
+  .controls input[type="search"]:focus { border-color: var(--accent); }
+
+  button {
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--fg);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .15s;
+  }
+
+  button:hover {
+    background: var(--hover);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .view-btn.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  .view-desc {
+    width: 100%;
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  main {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 18px 24px 48px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+  }
+
+  table {
+    width: 100%;
+    min-width: 1320px;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  th, td {
+    padding: 12px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--panel);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  tbody tr:hover { background: var(--hover); }
+  tbody tr.hidden { display: none; }
+
+  td.idx {
+    width: 72px;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  td.prompt {
+    width: 380px;
+    line-height: 1.55;
+  }
+
+  .prompt-text {
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .prompt-meta {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    border-radius: 999px;
+    padding: 4px 9px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  video,
+  img.media {
+    width: 360px;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    background: #000;
+    cursor: zoom-in;
+  }
+
+  img.media { background: var(--panel-2); }
+  tr[data-view="sbs"] video { width: 520px; }
+
+  .na {
+    width: 360px;
+    max-width: 100%;
+    min-height: 202px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    padding: 18px;
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(2, 6, 23, 0.88);
+    cursor: zoom-out;
+  }
+
+  .lightbox.show { display: flex; }
+
+  .lightbox > *:not(.close) {
+    max-width: 95vw;
+    max-height: 92vh;
+    width: auto;
+    height: auto;
+    border-radius: 12px;
+    cursor: default;
+  }
+
+  .lightbox .close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  @media (max-width: 900px) {
+    .header-inner,
+    main { padding-left: 14px; padding-right: 14px; }
+    .controls input[type="search"] { min-width: 200px; }
+    video, img.media { width: 260px; }
+    tr[data-view="sbs"] video { width: 360px; }
+    td.prompt { width: 280px; }
+    .na { width: 260px; min-height: 146px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>WAN 2.2 I2V A14B 480p · Epoch 27</h1>
+    <p class="meta">
+      共 <span id="total">5</span> 个 case · 三列对比：输入生成 / Student / Teacher。
+      输入图原文件未包含在结果目录中，页面只打包可直接发布的对比媒体。
+    </p>
+    <div class="controls">
+      <input type="search" id="filter" placeholder="搜索 prompt、case id 或输入图编号…">
+      <button id="play-all" type="button">全部播放</button>
+      <button id="pause-all" type="button">全部暂停</button>
+      <button id="theme-toggle" type="button">切换主题</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="views" id="views">
+      <button class="view-btn active" data-view="rgb" type="button">RGB</button>
+      <button class="view-btn" data-view="depth" type="button">Depth</button>
+      <button class="view-btn" data-view="normal_gs" type="button">Normal (GS)</button>
+      <button class="view-btn" data-view="normal_surf" type="button">Normal (Surf)</button>
+      <button class="view-btn" data-view="sbs" type="button">Side-by-side</button>
+      <button class="view-btn" data-view="cov" type="button">cov_t</button>
+      <p class="view-desc" id="view-desc"></p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Prompt</th>
+          <th id="col-a">输入生成</th>
+          <th id="col-b">Student</th>
+          <th id="col-c">Teacher</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+
+<div id="lightbox" class="lightbox" role="dialog" aria-hidden="true">
+  <button class="close" id="lightbox-close" aria-label="关闭">×</button>
+</div>
+
+<script>
+  const CASES = [
+    {
+      id: "000",
+      prompt: "一只水母缓缓漂浮在海洋中。水母的伞形体态展现出柔和的蓝色和紫色，中央散发出温暖的金黄色光芒，仿佛在闪烁着神秘的光辉。长长的触手如丝带般轻盈地摇曳",
+      inputRef: "0.jpeg",
+    },
+    {
+      id: "001",
+      prompt: "The cat is moving around, and the flag in the background is waving along with the clouds.",
+      inputRef: "1.png",
+    },
+    {
+      id: "002",
+      prompt: "Uma Thurman's character, Beatrix Kiddo, holds her razor-sharp katana blade steady in the cinematic lighting. Suddenly, the polished steel begins to soften and distort, like heated metal starting to lose its structural integrity. The blade's perfect edge slowly warps and droops, molten steel beginning to flow downward in silvery rivulets while maintaining its metallic sheen. The transformation starts subtly at first - a slight bend in the blade - then accelerates as the metal becomes increasingly fluid. The camera holds steady on her face as her piercing eyes gradually narrow, not with lethal focus, but with confusion and growing alarm as she watches her weapon dissolve before her eyes. Her breathing quickens slightly as she witnesses this impossible transformation. The melting intensifies, the katana's perfect form becoming increasingly abstract, dripping like liquid mercury from her grip. Molten droplets fall to the ground with soft metallic impacts. Her expression shifts from calm readiness to bewilderment and concern as her legendary instrument of vengeance literally liquefies in her hands, leaving her defenseless and disoriented.",
+      inputRef: "2.jpeg",
+    },
+    {
+      id: "003",
+      prompt: "POV selfie video, white cat with sunglasses standing on surfboard, relaxed smile, tropical beach behind (clear water, green hills, blue sky with clouds). Surfboard tips, cat falls into ocean, camera plunges underwater with bubbles and sunlight beams. Brief underwater view of cat's face, then cat resurfaces, still filming selfie, playful summer vacation mood.",
+      inputRef: "3.JPG",
+    },
+    {
+      id: "004",
+      prompt: "A sleek lunar vehicle glides into view from left to right, kicking up moon dust as astronauts in white spacesuits hop aboard with characteristic lunar bouncing movements. In the distant background, a VTOL craft descends straight down and lands silently on the surface. Throughout the entire scene, ethereal aurora borealis ribbons dance across the star-filled sky, casting shimmering curtains of green, blue, and purple light that bathe the lunar landscape in an otherworldly, magical glow.",
+      inputRef: "4.jpg",
+    },
+  ];
+
+  const VIEWS = {
+    rgb: {
+      desc: "三列：输入生成视频 · Student RGB 渲染 · Teacher RGB 渲染。",
+      headers: ["输入生成", "Student RGB", "Teacher RGB"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_rgb.mp4`),
+      c: id => video(`assets/${id}/teacher_rgb.mp4`),
+    },
+    depth: {
+      desc: "深度图视频，亮处更靠近相机。",
+      headers: ["输入生成", "Student Depth", "Teacher Depth"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_depth.mp4`),
+      c: id => video(`assets/${id}/teacher_depth.mp4`),
+    },
+    normal_gs: {
+      desc: "Gaussian normal 可视化。",
+      headers: ["输入生成", "Student Normal (GS)", "Teacher Normal (GS)"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_normal_gs.mp4`),
+      c: id => video(`assets/${id}/teacher_normal_gs.mp4`),
+    },
+    normal_surf: {
+      desc: "Surface normal 可视化。",
+      headers: ["输入生成", "Student Normal (Surf)", "Teacher Normal (Surf)"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_normal_surf.mp4`),
+      c: id => video(`assets/${id}/teacher_normal_surf.mp4`),
+    },
+    sbs: {
+      desc: "拼接视频，便于直接观察生成结果和渲染结果的一致性。",
+      headers: ["输入生成", "Student Side-by-side", "Teacher Side-by-side"],
+      a: id => video(`assets/${id}/generated.mp4`),
+      b: id => video(`assets/${id}/student_sbs.mp4`),
+      c: id => video(`assets/${id}/teacher_sbs.mp4`),
+    },
+    cov: {
+      desc: "cov_t 分布静态图。输入生成列不适用。",
+      headers: ["输入生成", "Student cov_t", "Teacher cov_t"],
+      a: () => `<div class="na">此视图无输入生成列</div>`,
+      b: id => image(`assets/${id}/student_cov.png`, `student cov_t ${id}`),
+      c: id => image(`assets/${id}/teacher_cov.png`, `teacher cov_t ${id}`),
+    },
+  };
+
+  function video(src) {
+    return `<video src="${src}" controls muted preload="none" playsinline></video>`;
+  }
+
+  function image(src, alt) {
+    return `<img class="media" src="${src}" loading="lazy" alt="${alt}">`;
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, ch => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      "\"": "&quot;",
+      "'": "&#39;",
+    }[ch]));
+  }
+
+  let currentView = "rgb";
+  let io = null;
+
+  function renderHead() {
+    const view = VIEWS[currentView];
+    document.getElementById("col-a").textContent = view.headers[0];
+    document.getElementById("col-b").textContent = view.headers[1];
+    document.getElementById("col-c").textContent = view.headers[2];
+    document.getElementById("view-desc").textContent = view.desc;
+  }
+
+  function renderRows() {
+    const view = VIEWS[currentView];
+    const rows = document.getElementById("rows");
+    rows.innerHTML = CASES.map(item => {
+      const searchText = `${item.id} ${item.prompt} ${item.inputRef}`.toLowerCase();
+      return `<tr data-view="${currentView}" data-search="${escapeHtml(searchText)}">
+        <td class="idx">${item.id}</td>
+        <td class="prompt">
+          <div class="prompt-text">${escapeHtml(item.prompt)}</div>
+          <div class="prompt-meta">
+            <span class="chip">Case ${item.id}</span>
+            <span class="chip">Input ref: ${escapeHtml(item.inputRef)}</span>
+          </div>
+        </td>
+        <td>${view.a(item.id)}</td>
+        <td>${view.b(item.id)}</td>
+        <td>${view.c(item.id)}</td>
+      </tr>`;
+    }).join("");
+    observeRows();
+    applyFilter();
+  }
+
+  function observeRows() {
+    if (io) io.disconnect();
+    io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.querySelectorAll("video").forEach(node => {
+          if (node.preload !== "metadata") node.preload = "metadata";
+        });
+        io.unobserve(entry.target);
+      }
+    }, { rootMargin: "200px" });
+    document.querySelectorAll("#rows tr").forEach(tr => io.observe(tr));
+  }
+
+  function applyFilter() {
+    const q = (document.getElementById("filter").value || "").trim().toLowerCase();
+    document.querySelectorAll("#rows tr").forEach(tr => {
+      const visible = !q || tr.dataset.search.includes(q);
+      tr.classList.toggle("hidden", !visible);
+    });
+    updateCount();
+  }
+
+  function updateCount() {
+    const total = CASES.length;
+    const visible = document.querySelectorAll("#rows tr:not(.hidden)").length;
+    document.getElementById("count").textContent = visible === total ? `${total} 项` : `${visible} / ${total} 项`;
+  }
+
+  function initTheme() {
+    const saved = localStorage.getItem("wan22_i2v_a14b_480p_theme");
+    if (saved) document.documentElement.dataset.theme = saved;
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem("wan22_i2v_a14b_480p_theme", next);
+    });
+  }
+
+  function initViews() {
+    document.getElementById("views").addEventListener("click", (event) => {
+      const btn = event.target.closest(".view-btn");
+      if (!btn) return;
+      const nextView = btn.dataset.view;
+      if (!nextView || nextView === currentView) return;
+      currentView = nextView;
+      document.querySelectorAll(".view-btn").forEach(node => {
+        node.classList.toggle("active", node.dataset.view === nextView);
+      });
+      renderHead();
+      renderRows();
+    });
+  }
+
+  function initPlayback() {
+    document.getElementById("play-all").addEventListener("click", () => {
+      document.querySelectorAll("#rows tr:not(.hidden) video").forEach(node => {
+        node.play().catch(() => {});
+      });
+    });
+    document.getElementById("pause-all").addEventListener("click", () => {
+      document.querySelectorAll("#rows video").forEach(node => node.pause());
+    });
+  }
+
+  function initLightbox() {
+    const box = document.getElementById("lightbox");
+    const closeBtn = document.getElementById("lightbox-close");
+
+    function closeBox() {
+      box.classList.remove("show");
+      box.setAttribute("aria-hidden", "true");
+      box.querySelectorAll("video, img").forEach(node => node.remove());
+    }
+
+    document.querySelector(".table-wrap").addEventListener("click", (event) => {
+      const target = event.target;
+      if (target.tagName !== "VIDEO" && target.tagName !== "IMG") return;
+      event.preventDefault();
+      closeBox();
+
+      let node;
+      if (target.tagName === "VIDEO") {
+        node = document.createElement("video");
+        node.src = target.currentSrc || target.src;
+        node.controls = true;
+        node.autoplay = true;
+        node.playsInline = true;
+      } else {
+        node = document.createElement("img");
+        node.src = target.currentSrc || target.src;
+        node.alt = target.alt || "";
+      }
+
+      box.insertBefore(node, closeBtn);
+      box.classList.add("show");
+      box.setAttribute("aria-hidden", "false");
+    });
+
+    box.addEventListener("click", (event) => {
+      if (event.target === box) closeBox();
+    });
+    closeBtn.addEventListener("click", closeBox);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && box.classList.contains("show")) closeBox();
+    });
+  }
+
+  function init() {
+    renderHead();
+    renderRows();
+    initTheme();
+    initViews();
+    initPlayback();
+    initLightbox();
+    document.getElementById("filter").addEventListener("input", applyFilter);
+  }
+
+  init();
+</script>
+</body>
+</html>
