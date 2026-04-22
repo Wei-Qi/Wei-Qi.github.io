@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAN 2.2 T2V A14B · Robotics | Epoch 27</title>
+<style>
+  :root {
+    --bg: #f3efe6;
+    --bg-accent: #dbe7f5;
+    --panel: rgba(255, 255, 255, 0.9);
+    --panel-strong: #ffffff;
+    --fg: #172033;
+    --muted: #5a6478;
+    --border: rgba(23, 32, 51, 0.12);
+    --accent: #0f766e;
+    --accent-fg: #f7fffd;
+    --secondary: #17365d;
+    --hover: rgba(15, 118, 110, 0.06);
+    --shadow: 0 18px 60px rgba(23, 32, 51, 0.08);
+    --media-width: 300px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0d1320;
+    --bg-accent: #12263d;
+    --panel: rgba(18, 24, 38, 0.88);
+    --panel-strong: #131b2b;
+    --fg: #ecf3ff;
+    --muted: #9dafc9;
+    --border: rgba(236, 243, 255, 0.12);
+    --accent: #78e0d2;
+    --accent-fg: #072321;
+    --secondary: #a6c7ff;
+    --hover: rgba(120, 224, 210, 0.08);
+    --shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--fg);
+    background:
+      radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 34%),
+      radial-gradient(circle at top right, rgba(23, 54, 93, 0.16), transparent 30%),
+      linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 80%, var(--bg-accent)) 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+
+  .page {
+    width: min(1460px, calc(100vw - 28px));
+    margin: 24px auto 56px;
+  }
+
+  .hero {
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.12)),
+      var(--panel);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+  }
+
+  .hero-top {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15, 118, 110, 0.1);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 14px 0 10px;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.04;
+  }
+
+  .hero p {
+    margin: 0;
+    max-width: 920px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.56);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .surface {
+    margin-top: 18px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    backdrop-filter: blur(14px);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 18px 22px 16px;
+    background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .controls input[type="search"] {
+    flex: 1 1 360px;
+    min-width: 220px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.68);
+    color: var(--fg);
+    font-size: 14px;
+    outline: none;
+  }
+
+  [data-theme="dark"] .controls input[type="search"] {
+    background: rgba(6, 10, 18, 0.52);
+  }
+
+  .controls input[type="search"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+  }
+
+  button {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.62);
+    color: var(--fg);
+    cursor: pointer;
+    border-radius: 14px;
+    padding: 11px 14px;
+    font: inherit;
+    font-size: 13px;
+    transition: transform .14s ease, border-color .14s ease, background .14s ease;
+  }
+
+  [data-theme="dark"] button {
+    background: rgba(6, 10, 18, 0.48);
+  }
+
+  button:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent);
+    background: var(--hover);
+  }
+
+  .count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .view-btn {
+    border-radius: 999px;
+    padding: 8px 14px;
+  }
+
+  .view-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .view-desc {
+    width: 100%;
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .table-wrap {
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: color-mix(in srgb, var(--panel-strong) 88%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  th, td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    text-align: left;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: color-mix(in srgb, var(--panel-strong) 92%, transparent);
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  tbody tr:hover { background: var(--hover); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.hidden { display: none; }
+
+  .idx {
+    width: 70px;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prompt {
+    width: 360px;
+  }
+
+  .case-tag {
+    display: inline-flex;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(23, 54, 93, 0.08);
+    color: var(--secondary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .prompt-preview {
+    margin-top: 10px;
+    color: var(--fg);
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  details.prompt-box {
+    margin-top: 8px;
+  }
+
+  details.prompt-box summary {
+    color: var(--accent);
+    font-size: 12px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  details.prompt-box summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .prompt-full {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.72;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  video, img.media {
+    display: block;
+    width: var(--media-width);
+    max-width: 100%;
+    height: auto;
+    border-radius: 14px;
+    background: #02050a;
+    box-shadow: 0 16px 28px rgba(23, 32, 51, 0.14);
+    cursor: zoom-in;
+  }
+
+  img.media {
+    background: color-mix(in srgb, var(--panel-strong) 90%, transparent);
+  }
+
+  tr[data-view="sbs"] video {
+    width: 420px;
+  }
+
+  .na {
+    width: var(--media-width);
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.34);
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .foot {
+    padding: 0 24px 24px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 26px;
+    background: rgba(0, 0, 0, 0.88);
+  }
+
+  .lightbox.show { display: flex; }
+
+  .lightbox > *:not(.close) {
+    max-width: 95vw;
+    max-height: 92vh;
+    width: auto;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+  }
+
+  .close {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  @media (max-width: 900px) {
+    .page {
+      width: min(100vw - 18px, 100%);
+      margin: 12px auto 34px;
+    }
+
+    .hero,
+    .toolbar,
+    .table-wrap,
+    .foot {
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    .hero { padding-top: 20px; padding-bottom: 20px; }
+    .hero-top { flex-direction: column; }
+    .count { margin-left: 0; }
+    :root { --media-width: 240px; }
+    tr[data-view="sbs"] video { width: 320px; }
+    .prompt { width: 280px; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">GitHub Pages Ready</span>
+          <h1>WAN 2.2 T2V A14B · Robotics<br>Epoch 27 Results Viewer</h1>
+          <p>本批次聚焦 robotics 类 prompt（机械臂、人形机器人、四足等），针对每个 case 同时展示原始生成视频以及 4D-GS Student / Teacher 分支在 RGB / Depth / Gaussian 主轴法线 / 表面法线 / Side-by-side 上的渲染结果，并附 cov_t 时间尺度分布。冗余的逐帧 PNG 与 GS 参数已剔除，整个目录可直接上传至 GitHub Pages。</p>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <span class="chip">Run: generate_stitching_v18_dual_full_ft_v3_plus_supervised_pred_K_grad_pose_batch_22a14b</span>
+        <span class="chip">Epoch 27</span>
+        <span class="chip">24 cases</span>
+        <span class="chip">Robotics prompts</span>
+        <span class="chip">Self-contained assets</span>
+      </div>
+    </section>
+
+    <section class="surface">
+      <div class="toolbar">
+        <div class="controls">
+          <input type="search" id="filter" placeholder="搜索 prompt 关键词，例如 arm / humanoid / surgical">
+          <button id="play-all" type="button">全部播放</button>
+          <button id="pause-all" type="button">全部暂停</button>
+          <button id="theme-toggle" type="button">切换主题</button>
+          <span class="count" id="count"></span>
+        </div>
+        <div class="views" id="views">
+          <button class="view-btn active" data-view="rgb" type="button">RGB</button>
+          <button class="view-btn" data-view="depth" type="button">Depth</button>
+          <button class="view-btn" data-view="normal_gs" type="button">Normal (GS)</button>
+          <button class="view-btn" data-view="normal_surf" type="button">Normal (Surf)</button>
+          <button class="view-btn" data-view="sbs" type="button">Side-by-side</button>
+          <button class="view-btn" data-view="cov" type="button">cov_t</button>
+          <p class="view-desc" id="view-desc"></p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Prompt</th>
+              <th id="col-a">原始生成</th>
+              <th id="col-b">Student</th>
+              <th id="col-c">Teacher</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div class="foot">
+        点击图片或视频可放大。当前目录已是独立站点结构，整体上传即可发布。Teacher 列缺失的 case (021 / 029) 对应分支未跑完，此处以占位显示。
+      </div>
+    </section>
+  </div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-hidden="true">
+    <button id="lightbox-close" class="close" type="button" aria-label="close">x</button>
+  </div>
+
+<script>
+  const CASES = [
+    {
+      "id": "000",
+      "prompt": "A seven-degree-of-freedom robotic arm on a laboratory bench precisely grasping a small glass test tube from a centrifuge rack, clinical white light reflecting off its metallic gripper. The camera slowly dollies in for a close-up of the fingertips.",
+      "missing": []
+    },
+    {
+      "id": "001",
+      "prompt": "A bimanual humanoid robot folding a white cotton T-shirt on a wooden table in a bright living room, making crisp creases with calm coordinated motions. The camera orbits slowly around the table at shoulder height.",
+      "missing": []
+    },
+    {
+      "id": "002",
+      "prompt": "A robotic arm pouring steaming coffee from a glass carafe into a ceramic mug on a sunlit cafe counter, wisps of steam curling upward through warm light. The camera tracks the liquid from the spout down into the cup.",
+      "missing": []
+    },
+    {
+      "id": "003",
+      "prompt": "A humanoid robot walking into a modern kitchen, opening a stainless-steel refrigerator door and pulling out a carton of milk with smooth deliberate motion. The camera follows alongside in a steadicam shot.",
+      "missing": []
+    },
+    {
+      "id": "004",
+      "prompt": "An industrial robotic arm stacking red, green and blue cubes into a tall tower on a tabletop workspace, a depth camera mounted above silently observing. The camera starts overhead and pushes down to eye level.",
+      "missing": []
+    },
+    {
+      "id": "005",
+      "prompt": "A dexterous five-fingered robotic hand rotating a Rubik's cube, each twist precise and fluid, set against a matte black studio backdrop. The camera orbits slowly around the hand.",
+      "missing": ["teacher_cov.png"]
+    },
+    {
+      "id": "008",
+      "prompt": "A robotic arm delicately picking a ripe red strawberry from a hydroponic vertical farm rack, placing it gently into a soft-lined harvesting basket. The camera glides sideways along the row of plants.",
+      "missing": []
+    },
+    {
+      "id": "009",
+      "prompt": "A quadruped robot dog walking down a narrow corridor inside a data center, inspecting blinking server racks while its LiDAR spins on top. The camera follows slightly behind at knee level.",
+      "missing": []
+    },
+    {
+      "id": "010",
+      "prompt": "A robotic arm playing chess against a human opponent in a quiet library, carefully lifting a white bishop and placing it diagonally across the board. The camera crosses the table in a slow dolly move.",
+      "missing": []
+    },
+    {
+      "id": "011",
+      "prompt": "A humanoid robot sweeping fallen leaves off a stone garden path at dawn, mist hanging in the air as the broom moves in rhythmic arcs. The camera pulls back to reveal the full garden.",
+      "missing": []
+    },
+    {
+      "id": "012",
+      "prompt": "A robotic arm painting broad brushstrokes onto a large canvas in a sunlit art studio, vivid acrylic colors mixing as the brush moves. The camera pushes in slowly toward the canvas surface.",
+      "missing": []
+    },
+    {
+      "id": "013",
+      "prompt": "A bimanual robot peeling a banana on a kitchen countertop, one hand holding the fruit while the other draws down the peel in a smooth arc. The camera takes a top-down macro view.",
+      "missing": ["teacher_cov.png"]
+    },
+    {
+      "id": "016",
+      "prompt": "A robotic arm performing high-speed pick-and-place on a conveyor belt, sorting red and blue packages into separate bins. The camera looks straight down from directly above.",
+      "missing": []
+    },
+    {
+      "id": "017",
+      "prompt": "A dual-arm surgical robot stitching a synthetic wound under a bright operating light, micro-needles moving with precise minuscule motions. The camera zooms in to an extreme close-up of the sutures.",
+      "missing": []
+    },
+    {
+      "id": "018",
+      "prompt": "A humanoid robot pushing a shopping cart through a supermarket aisle, reaching up to pick a cereal box from a high shelf. The camera follows alongside at waist height.",
+      "missing": []
+    },
+    {
+      "id": "019",
+      "prompt": "A robotic arm playing a grand piano in a candle-lit concert hall, articulated fingers striking keys in swift rhythmic motion. The camera slowly cranes from the keys upward to the full arm.",
+      "missing": []
+    },
+    {
+      "id": "020",
+      "prompt": "A humanoid robot in a barista apron steaming milk with an espresso machine, crafting a rosetta latte art pattern on a ceramic cup. The camera pushes in over its shoulder onto the cup surface.",
+      "missing": []
+    },
+    {
+      "id": "021",
+      "prompt": "A robotic arm threading a needle under a focused desk lamp, the thin thread slipping through the tiny eye in one smooth motion. The camera captures it in extreme macro close-up.",
+      "missing": ["teacher_rgb.mp4", "teacher_depth.mp4", "teacher_normal_gs.mp4", "teacher_normal_surf.mp4", "teacher_sbs.mp4", "teacher_cov.png"]
+    },
+    {
+      "id": "024",
+      "prompt": "A humanoid robot playing table tennis against a human opponent in a sunlit gymnasium, reacting to a spin serve with a sharp forehand return. The camera tracks the ball through the air in slow motion.",
+      "missing": []
+    },
+    {
+      "id": "025",
+      "prompt": "A robotic arm arranging white roses into a crystal vase on a polished dining table, each stem placed with gentle precision. The camera orbits 180 degrees around the vase.",
+      "missing": []
+    },
+    {
+      "id": "026",
+      "prompt": "A humanoid robot navigating a crowded train station, weaving smoothly between travelers while pulling a small suitcase on wheels. The camera tracks forward at the robot's eye level.",
+      "missing": []
+    },
+    {
+      "id": "027",
+      "prompt": "A robotic arm in a bakery rolling and folding dough on a flour-dusted marble counter, a human baker working beside it. The camera pushes in past the baker's shoulder toward the dough.",
+      "missing": []
+    },
+    {
+      "id": "028",
+      "prompt": "A quadruped robot trotting through tall grass in a mountain meadow during a research field expedition, sunlight catching its rugged exterior. The camera follows from a side tracking shot.",
+      "missing": []
+    },
+    {
+      "id": "029",
+      "prompt": "A bimanual humanoid robot tying its own shoelaces while sitting on a wooden bench in a robotics lab, movements slow and deliberate as it pulls the bow tight. The camera tilts down from its face to its shoes.",
+      "missing": ["student_cov.png", "teacher_rgb.mp4", "teacher_depth.mp4", "teacher_normal_gs.mp4", "teacher_normal_surf.mp4", "teacher_sbs.mp4", "teacher_cov.png"]
+    }
+  ];
+
+  const VIEWS = {
+    rgb: {
+      desc: "三列分别为原始生成视频、Student RGB 渲染、Teacher RGB 渲染。",
+      headers: ["原始生成", "Student RGB", "Teacher RGB"],
+      a: c => videoSlot(c, "generated.mp4"),
+      b: c => videoSlot(c, "student_rgb.mp4"),
+      c: c => videoSlot(c, "teacher_rgb.mp4")
+    },
+    depth: {
+      desc: "Depth 视图用于对比 Student 与 Teacher 的深度估计。",
+      headers: ["原始生成", "Student Depth", "Teacher Depth"],
+      a: c => videoSlot(c, "generated.mp4"),
+      b: c => videoSlot(c, "student_depth.mp4"),
+      c: c => videoSlot(c, "teacher_depth.mp4")
+    },
+    normal_gs: {
+      desc: "高斯法线视图，反映 Gaussian 主轴方向。",
+      headers: ["原始生成", "Student Normal (GS)", "Teacher Normal (GS)"],
+      a: c => videoSlot(c, "generated.mp4"),
+      b: c => videoSlot(c, "student_normal_gs.mp4"),
+      c: c => videoSlot(c, "teacher_normal_gs.mp4")
+    },
+    normal_surf: {
+      desc: "表面法线视图，更贴近几何表面方向。",
+      headers: ["原始生成", "Student Normal (Surf)", "Teacher Normal (Surf)"],
+      a: c => videoSlot(c, "generated.mp4"),
+      b: c => videoSlot(c, "student_normal_surf.mp4"),
+      c: c => videoSlot(c, "teacher_normal_surf.mp4")
+    },
+    sbs: {
+      desc: "Side-by-side 视图展示原始生成与对应分支渲染的拼接视频。",
+      headers: ["原始生成", "Student Side-by-side", "Teacher Side-by-side"],
+      a: c => videoSlot(c, "generated.mp4"),
+      b: c => videoSlot(c, "student_sbs.mp4"),
+      c: c => videoSlot(c, "teacher_sbs.mp4")
+    },
+    cov: {
+      desc: "cov_t 分布静态图，便于观察时间尺度分布。",
+      headers: ["-", "Student cov_t", "Teacher cov_t"],
+      a: () => `<div class="na">当前视图无原始生成列</div>`,
+      b: c => imageSlot(c, "student_cov.png", `student cov_t ${c.id}`),
+      c: c => imageSlot(c, "teacher_cov.png", `teacher cov_t ${c.id}`)
+    }
+  };
+
+  let currentView = "rgb";
+  let io = null;
+
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char]));
+  }
+
+  function truncate(text, maxLen) {
+    return text.length <= maxLen ? text : `${text.slice(0, maxLen).trim()}...`;
+  }
+
+  function hasAsset(caseObj, filename) {
+    return !(caseObj.missing || []).includes(filename);
+  }
+
+  function videoSlot(caseObj, filename) {
+    if (!hasAsset(caseObj, filename)) {
+      return `<div class="na">未生成</div>`;
+    }
+    return `<video src="assets/${caseObj.id}/${filename}" controls muted preload="none" playsinline></video>`;
+  }
+
+  function imageSlot(caseObj, filename, alt) {
+    if (!hasAsset(caseObj, filename)) {
+      return `<div class="na">未生成</div>`;
+    }
+    return `<img class="media" src="assets/${caseObj.id}/${filename}" loading="lazy" alt="${escapeHtml(alt)}">`;
+  }
+
+  function promptMarkup(prompt) {
+    const safePrompt = escapeHtml(prompt);
+    if (prompt.length <= 180) {
+      return `<div class="prompt-preview">${safePrompt}</div>`;
+    }
+
+    return `
+      <div class="prompt-preview">${escapeHtml(truncate(prompt, 150))}</div>
+      <details class="prompt-box">
+        <summary>查看全文</summary>
+        <div class="prompt-full">${safePrompt}</div>
+      </details>
+    `;
+  }
+
+  function renderHead() {
+    const view = VIEWS[currentView];
+    document.getElementById("col-a").textContent = view.headers[0];
+    document.getElementById("col-b").textContent = view.headers[1];
+    document.getElementById("col-c").textContent = view.headers[2];
+    document.getElementById("view-desc").textContent = view.desc;
+  }
+
+  function renderRows() {
+    const view = VIEWS[currentView];
+    const tbody = document.getElementById("rows");
+    tbody.innerHTML = CASES.map(item => `
+      <tr data-view="${currentView}" data-prompt="${item.prompt.toLowerCase()}">
+        <td class="idx">${item.id}</td>
+        <td class="prompt">
+          <span class="case-tag">Case ${item.id}</span>
+          ${promptMarkup(item.prompt)}
+        </td>
+        <td>${view.a(item)}</td>
+        <td>${view.b(item)}</td>
+        <td>${view.c(item)}</td>
+      </tr>
+    `).join("");
+
+    observeRows();
+    applyFilter();
+  }
+
+  function observeRows() {
+    if (io) io.disconnect();
+    io = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.querySelectorAll("video").forEach(node => {
+          if (node.preload !== "metadata") node.preload = "metadata";
+        });
+        io.unobserve(entry.target);
+      }
+    }, { rootMargin: "220px" });
+
+    document.querySelectorAll("tbody tr").forEach(row => io.observe(row));
+  }
+
+  function updateCount() {
+    const total = CASES.length;
+    const visible = document.querySelectorAll("tbody tr:not(.hidden)").length;
+    document.getElementById("count").textContent = visible === total ? `${total} 项` : `${visible} / ${total} 项`;
+  }
+
+  function applyFilter() {
+    const query = (document.getElementById("filter").value || "").trim().toLowerCase();
+    document.querySelectorAll("tbody tr").forEach(row => {
+      row.classList.toggle("hidden", query && !row.dataset.prompt.includes(query));
+    });
+    updateCount();
+  }
+
+  function bindViewSwitch() {
+    document.getElementById("views").addEventListener("click", event => {
+      const button = event.target.closest(".view-btn");
+      if (!button) return;
+      const nextView = button.dataset.view;
+      if (!nextView || nextView === currentView) return;
+      currentView = nextView;
+      document.querySelectorAll(".view-btn").forEach(node => {
+        node.classList.toggle("active", node.dataset.view === nextView);
+      });
+      renderHead();
+      renderRows();
+    });
+  }
+
+  function bindControls() {
+    document.getElementById("filter").addEventListener("input", applyFilter);
+    document.getElementById("play-all").addEventListener("click", () => {
+      document.querySelectorAll("tbody tr:not(.hidden) video").forEach(node => {
+        node.play().catch(() => {});
+      });
+    });
+    document.getElementById("pause-all").addEventListener("click", () => {
+      document.querySelectorAll("tbody tr video").forEach(node => node.pause());
+    });
+  }
+
+  function bindTheme() {
+    const key = "wan22a14b_robotics_epoch_27_theme";
+    const saved = localStorage.getItem(key);
+    if (saved) document.documentElement.dataset.theme = saved;
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(key, next);
+    });
+  }
+
+  function bindLightbox() {
+    const lightbox = document.getElementById("lightbox");
+    const closeButton = document.getElementById("lightbox-close");
+
+    function closeLightbox() {
+      lightbox.classList.remove("show");
+      lightbox.setAttribute("aria-hidden", "true");
+      lightbox.querySelectorAll("video, img").forEach(node => node.remove());
+    }
+
+    document.querySelector(".table-wrap").addEventListener("click", event => {
+      const target = event.target;
+      if (target.tagName !== "VIDEO" && target.tagName !== "IMG") return;
+      event.preventDefault();
+      closeLightbox();
+
+      let node;
+      if (target.tagName === "VIDEO") {
+        node = document.createElement("video");
+        node.src = target.currentSrc || target.src;
+        node.controls = true;
+        node.autoplay = true;
+        node.playsInline = true;
+      } else {
+        node = document.createElement("img");
+        node.src = target.currentSrc || target.src;
+      }
+
+      lightbox.insertBefore(node, closeButton);
+      lightbox.classList.add("show");
+      lightbox.setAttribute("aria-hidden", "false");
+    });
+
+    closeButton.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", event => {
+      if (event.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && lightbox.classList.contains("show")) closeLightbox();
+    });
+  }
+
+  renderHead();
+  renderRows();
+  bindViewSwitch();
+  bindControls();
+  bindTheme();
+  bindLightbox();
+</script>
+</body>
+</html>
